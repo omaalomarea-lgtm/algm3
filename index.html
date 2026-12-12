@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد أوراق عمل - الجمع الرأسي - مدارس العمرية الأهلية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --omariah-teal: #009B9E;
+            --omariah-green: #8CC63F;
+            --omariah-orange: #F7941D;
+            --bg-light-teal: #F0FAFA;
+            --bg-light-green: #F5FBEA;
+            --bg-light-orange: #FFF8F0;
+            --text-dark: #1E293B;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            background-color: #E2E8F0;
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+        }
+
+        /* ورقة A4 العمودية */
+        .page-a4 {
+            width: 210mm;
+            height: 297mm;
+            background: #FFFFFF;
+            margin: 20px auto 40px auto;
+            padding: 10mm 12mm;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-border {
+            position: absolute;
+            top: 5mm;
+            bottom: 5mm;
+            left: 5mm;
+            right: 5mm;
+            border: 2.5px solid var(--omariah-teal);
+            border-radius: 14px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* مناطق رفع الشعارات التفاعلية */
+        .logo-upload-zone {
+            cursor: pointer;
+            position: relative;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-upload-zone:hover {
+            background-color: rgba(0, 155, 158, 0.06);
+            outline: 1.5px dashed var(--omariah-teal);
+        }
+        .logo-upload-zone .upload-hint {
+            position: absolute;
+            bottom: -14px;
+            background: var(--omariah-teal);
+            color: #fff;
+            font-size: 9px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .logo-upload-zone:hover .upload-hint {
+            opacity: 1;
+        }
+
+        /* الترويسة */
+        .worksheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2.5px solid var(--omariah-green);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-right {
+            width: 36%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-center {
+            width: 28%;
+            text-align: center;
+        }
+        .header-left {
+            width: 36%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .ministry-text {
+            font-size: 10px;
+            font-weight: 800;
+            color: #006C67;
+            line-height: 1.35;
+        }
+
+        /* شريط بيانات الطالب */
+        .student-info {
+            background: linear-gradient(90deg, var(--bg-light-orange), var(--bg-light-green), var(--bg-light-teal));
+            border: 1.8px solid var(--omariah-teal);
+            border-radius: 10px;
+            padding: 6px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* عنوان الدرس */
+        .lesson-banner {
+            background: var(--omariah-teal);
+            color: #FFFFFF;
+            text-align: center;
+            padding: 5px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 0 var(--omariah-green);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* عناوين المحطات */
+        .station-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--omariah-orange);
+            color: #FFF;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 2;
+        }
+        .station-title.green { background: var(--omariah-green); color: #1E293B; }
+        .station-title.teal { background: var(--omariah-teal); }
+
+        /* المحطة الأولى */
+        .learn-box {
+            background: var(--bg-light-orange);
+            border: 1.5px dashed var(--omariah-orange);
+            border-radius: 10px;
+            padding: 7px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+        .learn-text {
+            width: 66%;
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.55;
+        }
+        .learn-example {
+            width: 31%;
+            background: #FFF;
+            border: 1.5px solid var(--omariah-orange);
+            border-radius: 8px;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        /* تنسيق الجمع الرأسي */
+        .vertical-math {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 21px;
+            font-weight: 900;
+            line-height: 1.25;
+            min-width: 54px;
+        }
+        .v-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+        .v-plus {
+            position: absolute;
+            right: -6px;
+            color: var(--omariah-orange);
+            font-size: 18px;
+            font-weight: 900;
+        }
+        .v-line {
+            width: 100%;
+            height: 2.5px;
+            background: var(--text-dark);
+            margin: 2px 0 4px 0;
+        }
+        .answer-box {
+            width: 38px;
+            height: 32px;
+            border: 2px solid var(--omariah-teal);
+            border-radius: 6px;
+            background: #FFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--omariah-teal);
+        }
+        .answer-box.solution-shown {
+            color: #DC2626;
+            background-color: #FEF2F2;
+            border-color: #DC2626;
+        }
+
+        /* المحطة الثانية: شبه المحسوس */
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        .visual-card {
+            background: var(--bg-light-green);
+            border: 1.5px solid var(--omariah-green);
+            border-radius: 10px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .shapes-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+        .shape-group {
+            background: #FFF;
+            padding: 3px 5px;
+            border-radius: 6px;
+            border: 1px solid #CBD5E1;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.3;
+            min-height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* المحطة الثالثة: المجرد */
+        .abstract-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        .abstract-card {
+            background: var(--bg-light-teal);
+            border: 1.5px solid var(--omariah-teal);
+            border-radius: 10px;
+            padding: 7px 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* المحطة الرابعة: تحدي الأذكياء */
+        .challenge-box {
+            background: #FFFDF7;
+            border: 1.8px solid var(--omariah-orange);
+            border-radius: 10px;
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        .challenge-story {
+            width: 73%;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+        .challenge-solve {
+            width: 24%;
+            background: var(--bg-light-orange);
+            border-radius: 8px;
+            padding: 5px;
+            display: flex;
+            justify-content: center;
+        }
+        .empty-num {
+            width: 34px;
+            height: 28px;
+            border: 1.5px dashed #94A3B8;
+            border-radius: 5px;
+            background: #FFF;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #DC2626;
+        }
+
+        /* ركن التحفيز */
+        .motivation-bar {
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 5px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #F8FAFC;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 2;
+        }
+        .emoji-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #FFF;
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid #CBD5E1;
+            margin-right: 4px;
+        }
+
+        /* التذييل الرسمي */
+        .worksheet-footer {
+            border-top: 2px solid var(--omariah-teal);
+            padding-top: 5px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 800;
+            position: relative;
+            z-index: 2;
+        }
+        .footer-role {
+            color: var(--omariah-teal);
+            font-size: 11px;
+            display: block;
+        }
+
+        /* تنسيق التعديل المباشر */
+        [contenteditable="true"]:hover {
+            background-color: rgba(247, 148, 29, 0.12);
+            border-radius: 4px;
+            outline: 1px dashed var(--omariah-orange);
+        }
+        [contenteditable="true"]:focus {
+            background-color: #FFFBEB;
+            outline: 2px solid var(--omariah-orange);
+            border-radius: 4px;
+        }
+
+        /* إعدادات الطباعة وتصدير PDF */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .page-a4 {
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+            }
+            .logo-upload-zone:hover {
+                background: transparent !important;
+                outline: none !important;
+            }
+            .upload-hint {
+                display: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+
+        /* وضع التصدير إلى PDF عبر html2pdf */
+        body.exporting-pdf .no-print,
+        body.exporting-pdf .upload-hint {
+            display: none !important;
+        }
+        body.exporting-pdf .page-a4 {
+            margin: 0 !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شريط التحكم التفاعلي للمعلم (يُخفى تلقائياً عند الطباعة والتصدير) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b-4 border-[#009B9E]">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- عنوان الأداة -->
+            <div class="flex items-center gap-2">
+                <span class="bg-[#009B9E] text-white font-black px-3 py-1 rounded-lg text-sm">لوحة المعلم</span>
+                <span class="font-bold text-sm md:text-base">مولد أوراق عمل الجمع الرأسي</span>
+            </div>
+
+            <!-- أزرار رفع الشعارات -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                <span class="text-xs text-slate-300 font-bold ml-1">رفع الشعارات:</span>
+                
+                <label class="cursor-pointer bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                    <span>🏛️ الوزارة</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'ministry')">
+                </label>
+
+                <label class="cursor-pointer bg-lime-700 hover:bg-lime-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                    <span>🏫 المدرسة</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'school')">
+                </label>
+
+                <label class="cursor-pointer bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                    <span>🏆 التميز</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'excellence')">
+                </label>
+
+                <button onclick="resetLogos()" title="استعادة الشعارات الافتراضية" class="text-xs text-slate-400 hover:text-red-400 px-1.5 py-1 underline">
+                    إعادة ضبط
+                </button>
+            </div>
+
+            <!-- أزرار توليد الأرقام والحلول والتصدير -->
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="maxSumSelect" onchange="generateNewProblems()" class="bg-slate-800 text-white text-xs font-bold px-2.5 py-2 rounded-lg border border-slate-600 focus:outline-none">
+                    <option value="10" selected>الناتج ضمن ١٠</option>
+                    <option value="20">الناتج ضمن ٢٠</option>
+                </select>
+
+                <button onclick="generateNewProblems()" class="bg-[#F7941D] hover:bg-orange-500 text-white text-xs md:text-sm font-extrabold px-3 py-2 rounded-lg shadow transition flex items-center gap-1">
+                    <span>🎲 أرقام جديدة</span>
+                </button>
+
+                <button id="toggleSolutionBtn" onclick="toggleSolutions()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs md:text-sm font-extrabold px-3 py-2 rounded-lg shadow transition flex items-center gap-1">
+                    <span>👁️ نموذج الإجابة</span>
+                </button>
+
+                <button onclick="exportToPDF()" id="pdfBtn" class="bg-[#8CC63F] hover:bg-lime-500 text-slate-900 text-xs md:text-sm font-black px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1">
+                    <span>📥 تحميل PDF</span>
+                </button>
+
+                <button onclick="window.print()" class="bg-[#009B9E] hover:bg-teal-500 text-white text-xs md:text-sm font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1">
+                    <span>🖨️ طباعة</span>
+                </button>
+            </div>
+        </div>
+        <!-- شريط تلميح سريع -->
+        <div class="bg-slate-800/80 text-center text-[11px] text-slate-300 py-1 border-t border-slate-700/60">
+            💡 تلميح: يمكنك النقر مباشرة على أي نص أو رقم أو شعار داخل الورقة لتعديله يدوياً، وسيتم حفظ الشعارات تلقائياً في متصفحك.
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه مخصصة (بديل alert) -->
+    <div id="toastMsg" class="no-print fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl border-r-4 border-[#8CC63F] text-sm font-bold hidden transition-all"></div>
+
+    <!-- حاوية ورقة العمل A4 -->
+    <div id="worksheet-container" class="page-a4">
+        <div class="page-border"></div>
+
+        <!-- القسم العلوي والوسطي -->
+        <div>
+            <!-- 1. الترويسة الرسمية بالشعارات الثلاثة -->
+            <header class="worksheet-header">
+                <!-- يمين: وزارة التعليم -->
+                <div class="header-right">
+                    <div class="logo-upload-zone" onclick="triggerInput('ministryInput')" title="انقر لرفع شعار وزارة التعليم">
+                        <div id="logo-ministry-container" class="flex items-center justify-center"></div>
+                        <span class="upload-hint">تغيير شعار الوزارة</span>
+                    </div>
+                    <input type="file" id="ministryInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'ministry')">
+                    
+                    <div class="ministry-text" contenteditable="true">
+                        المملكة العربية السعودية<br>
+                        وزارة التعليم<br>
+                        الإدارة العامة للتعليم بمنطقة الجوف
+                    </div>
+                </div>
+
+                <!-- وسط: مدارس العمرية الأهلية -->
+                <div class="header-center">
+                    <div class="logo-upload-zone" onclick="triggerInput('schoolInput')" title="انقر لرفع شعار مدارس العمرية الأهلية">
+                        <div id="logo-school-container" class="flex items-center justify-center"></div>
+                        <span class="upload-hint">تغيير شعار المدرسة</span>
+                    </div>
+                    <input type="file" id="schoolInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'school')">
+                </div>
+
+                <!-- يسار: جائزة التعليم للتميز -->
+                <div class="header-left">
+                    <div class="logo-upload-zone" onclick="triggerInput('excellenceInput')" title="انقر لرفع شعار جائزة التعليم للتميز">
+                        <div id="logo-excellence-container" class="flex items-center justify-center"></div>
+                        <span class="upload-hint">تغيير شعار التميز</span>
+                    </div>
+                    <input type="file" id="excellenceInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'excellence')">
+                </div>
+            </header>
+
+            <!-- شريط بيانات الطالب -->
+            <div class="student-info">
+                <div contenteditable="true">اسم الطالب البطل: <span class="text-slate-400 font-normal">...............................................</span></div>
+                <div contenteditable="true">الفصل: ١ / <span class="text-slate-400 font-normal">........</span></div>
+                <div contenteditable="true">المادة: الرياضيات</div>
+            </div>
+
+            <!-- عنوان الدرس -->
+            <div class="lesson-banner" contenteditable="true">
+                ورقة عمل تفاعلية — الدرس: الْجَمْعُ الرَّأْسِيُّ
+            </div>
+
+            <!-- المحطة الأولى: أتعلّم وأفهم -->
+            <div class="station-title" contenteditable="true">١. أَتَعَلَّمُ وَأَفْهَمُ (تَذَكَّرْ يَا بَطَل)</div>
+            <div class="learn-box">
+                <div class="learn-text" contenteditable="true">
+                    فِي <strong>الْجَمْعِ الرَّأْسِيِّ</strong> نُرَتِّبُ الْأَعْدَادَ فَوْقَ بَعْضِهَا بِتَرْتِيبٍ جَمِيلٍ:<br>
+                    • الْعَدَدُ الْأَوَّلُ فِي الْأَعْلَى، وَالْعَدَدُ الثَّانِي تَحْتَهُ مُبَاشَرَةً.<br>
+                    • نَضَعُ إِشَارَةَ ( <strong>+</strong> ) عَلَى الْيَمِينِ، وَالْخَطُّ الْأُفُقِيُّ يَعْنِي ( <strong>=</strong> ) وَنَكْتُبُ النَّاتِجَ أَسْفَلَهُ.
+                </div>
+                <div class="learn-example">
+                    <div style="font-size: 15px; line-height: 1.7; text-align: center;">
+                        <div>⭐⭐⭐</div>
+                        <div>⭐⭐</div>
+                    </div>
+                    <div class="vertical-math">
+                        <div class="v-row" contenteditable="true">٣</div>
+                        <div class="v-row"><span class="v-plus">+</span><span contenteditable="true">٢</span></div>
+                        <div class="v-line"></div>
+                        <div class="answer-box" style="background: #FFF8F0; border-color: var(--omariah-orange); color: var(--omariah-orange);" contenteditable="true">٥</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المحطة الثانية: أعدّ الأشكال وأجمع رأسياً (شبه المحسوس) -->
+            <div class="station-title green" contenteditable="true">٢. أَعُدُّ الْأَشْكَالَ وَأَجْمَعُ رَأْسِيًّا</div>
+            <div id="visual-problems-grid" class="visual-grid">
+                <!-- يتم توليدها ديناميكياً بواسطة JavaScript -->
+            </div>
+
+            <!-- المحطة الثالثة: أنا عبقري الرياضيات (المجرد) -->
+            <div class="station-title teal" contenteditable="true">٣. أَنَا عَبْقَرِيُّ الرِّيَاضِيَّاتِ (أَجِدُ نَاتِجَ الْجَمْعِ)</div>
+            <div id="abstract-problems-grid" class="abstract-grid">
+                <!-- يتم توليدها ديناميكياً بواسطة JavaScript -->
+            </div>
+
+            <!-- المحطة الرابعة: تحدّي الأذكياء -->
+            <div class="station-title" contenteditable="true">٤. تَحَدِّي الْأَذْكِيَاءِ (أَكْتُبُ الْأَعْدَادَ وَأَجْمَعُ)</div>
+            <div class="challenge-box">
+                <div id="challenge-story-text" class="challenge-story" contenteditable="true">
+                    مَعَ مُحَمَّدٍ <strong>٥</strong> نُجُومٍ ذَهَبِيَّةٍ ⭐⭐⭐⭐⭐، وَأَعْطَاهُ الْمُعَلِّمُ <strong>٤</strong> نُجُومٍ أُخْرَى ⭐⭐⭐⭐.<br>
+                    كَمْ نَجْمَةً أَصْبَحَتْ مَعَ مُحَمَّدٍ؟
+                </div>
+                <div class="challenge-solve">
+                    <div class="vertical-math">
+                        <div id="chal-num1" class="empty-num" contenteditable="true"></div>
+                        <div class="v-row">
+                            <span class="v-plus" style="right: -14px;">+</span>
+                            <div id="chal-num2" class="empty-num" contenteditable="true"></div>
+                        </div>
+                        <div class="v-line"></div>
+                        <div id="chal-ans" class="answer-box" contenteditable="true"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- القسم السفلي: التقييم الذاتي والتذييل الرسمي -->
+        <div>
+            <div class="motivation-bar">
+                <div>
+                    <span>تَقْيِيمِي لِنَفْسِي:</span>
+                    <span class="emoji-item">😊 سَهْلٌ جِدًّا</span>
+                    <span class="emoji-item">🤔 أَحْتَاجُ تَدْرِيبًا</span>
+                    <span class="emoji-item">🌟 أَبْدَعْتُ</span>
+                </div>
+                <div style="color: var(--omariah-orange);" contenteditable="true">
+                    وِسَامُ التَّمَيُّزِ: ( مُمْتَاز — رَائِع — بَطَلُ الرِّيَاضِيَّاتِ )
+                </div>
+            </div>
+
+            <footer class="worksheet-footer">
+                <div contenteditable="true">
+                    <span class="footer-role">مُعَلِّمُ الْمَادَّةِ</span>
+                    أ. سيد عبد الكريم
+                </div>
+                <div contenteditable="true">
+                    <span class="footer-role">الْمُشْرِفُ التَّرْبَوِيُّ</span>
+                    أ. إبراهيم حسان
+                </div>
+                <div contenteditable="true">
+                    <span class="footer-role">مُدِيرُ الْمَدْرَسَةِ</span>
+                    أ. معتز الشامخ
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // تحويل الأرقام الإنجليزية إلى أرقام عربية مشرقية
+        function toArabicDigits(num) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(num).replace(/\d/g, d => arabicDigits[d]);
+        }
+
+        // الشعارات الافتراضية بصيغة SVG نظيفة وعالية الدقة
+        const defaultLogos = {
+            ministry: `<svg width="62" height="44" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="25" cy="20" r="6" fill="#009B9E"/>
+                <circle cx="42" cy="26" r="5" fill="#009B9E"/>
+                <circle cx="58" cy="34" r="4.5" fill="#009B9E"/>
+                <circle cx="95" cy="20" r="6" fill="#009B9E"/>
+                <circle cx="78" cy="26" r="5" fill="#009B9E"/>
+                <circle cx="25" cy="36" r="5.5" fill="#4DB6AC"/>
+                <circle cx="42" cy="42" r="4.5" fill="#4DB6AC"/>
+                <circle cx="58" cy="50" r="4" fill="#4DB6AC"/>
+                <circle cx="95" cy="36" r="5.5" fill="#4DB6AC"/>
+                <circle cx="78" cy="42" r="4.5" fill="#4DB6AC"/>
+                <text x="60" y="72" text-anchor="middle" fill="#006C67" font-size="13" font-weight="bold" font-family="Cairo">وزارة التعليم</text>
+            </svg>`,
+            school: `<svg width="115" height="60" viewBox="0 0 180 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M90 8 C75 24, 75 44, 90 56 C105 44, 105 24, 90 8 Z" fill="#8CC63F"/>
+                <path d="M52 28 C52 46, 66 58, 84 60 C82 42, 68 30, 52 28 Z" fill="#009B9E"/>
+                <path d="M128 28 C128 46, 114 58, 96 60 C98 42, 112 30, 128 28 Z" fill="#F7941D"/>
+                <circle cx="64" cy="18" r="6" fill="#009B9E"/>
+                <circle cx="116" cy="18" r="6" fill="#F7941D"/>
+                <path d="M35 66 Q90 80 145 66" stroke="#009B9E" stroke-width="5" stroke-linecap="round"/>
+                <text x="90" y="90" text-anchor="middle" fill="#475569" font-size="13" font-weight="900" font-family="Cairo">مدارس العمرية الأهلية</text>
+            </svg>`,
+            excellence: `<svg width="52" height="54" viewBox="0 0 90 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M45 8 C52 25, 35 45, 45 70 C55 50, 62 30, 45 8 Z" fill="#D4AF37"/>
+                <path d="M35 30 C25 45, 55 55, 42 75" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/>
+                <rect x="31" y="20" width="7" height="7" transform="rotate(45 31 20)" fill="#5D4037"/>
+                <text x="45" y="89" text-anchor="middle" fill="#5D4037" font-size="10" font-weight="bold" font-family="Cairo">جائزة التميز</text>
+            </svg>`
+        };
+
+        // تحميل الشعارات المحفوظة من LocalStorage عند فتح الصفحة
+        function loadSavedLogos() {
+            ['ministry', 'school', 'excellence'].forEach(type => {
+                const saved = localStorage.getItem('omariah_logo_' + type);
+                const container = document.getElementById(`logo-${type}-container`);
+                if (saved) {
+                    const heightClass = type === 'school' ? 'h-[60px]' : (type === 'ministry' ? 'h-[46px]' : 'h-[54px]');
+                    container.innerHTML = `<img src="${saved}" alt="${type}" class="${heightClass} w-auto object-contain">`;
+                } else {
+                    container.innerHTML = defaultLogos[type];
+                }
+            });
+        }
+
+        // فتح نافذة اختيار الملف عند النقر على الشعار داخل الورقة
+        function triggerInput(inputId) {
+            document.getElementById(inputId).click();
+        }
+
+        // معالجة رفع الشعار وتحويله إلى Base64 وحفظه
+        function handleLogoUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                try {
+                    localStorage.setItem('omariah_logo_' + type, base64Data);
+                } catch (err) {
+                    console.warn('حجم الصورة كبير للتخزين المحلي، سيتم عرضها في الجلسة الحالية فقط.');
+                }
+                loadSavedLogos();
+                showToast('✅ تم تحديث الشعار وحفظه بنجاح!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // إعادة ضبط الشعارات للافتراضي
+        function resetLogos() {
+            ['ministry', 'school', 'excellence'].forEach(type => {
+                localStorage.removeItem('omariah_logo_' + type);
+            });
+            loadSavedLogos();
+            showToast('🔄 تمت استعادة الشعارات الافتراضية.');
+        }
+
+        // إظهار رسالة إشعار لطيفة
+        function showToast(message) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // حالة إظهار/إخفاء الحلول
+        let showSolutions = false;
+
+        // بيانات المسائل الحالية
+        let currentProblems = {
+            visual: [],
+            abstract: [],
+            challenge: {}
+        };
+
+        // توليد مسائل عشوائية تربوية مناسبة للصف الأول الابتدائي
+        function generateNewProblems() {
+            const maxSum = parseInt(document.getElementById('maxSumSelect').value, 10);
+            const emojisList = ['🍎', '⚽', '✏️', '🌟', '🍓', '🎈', '🚗', '🦋'];
+
+            // 1. توليد 3 مسائل شبه محسوسة (المحطة الثانية)
+            currentProblems.visual = [];
+            for (let i = 0; i < 3; i++) {
+                // نحدد أعداداً لا تتجاوز 6 في كل مجموعة حتى لا تزدحم الرسومات
+                const maxItem = maxSum === 10 ? 5 : 6;
+                const a = Math.floor(Math.random() * maxItem) + 1;
+                const b = Math.floor(Math.random() * Math.min(maxItem, maxSum - a)) + 1;
+                const icon = emojisList[(i + Math.floor(Math.random() * emojisList.length)) % emojisList.length];
+                currentProblems.visual.push({ a, b, sum: a + b, icon });
+            }
+
+            // 2. توليد 6 مسائل مجردة (المحطة الثالثة)
+            currentProblems.abstract = [];
+            for (let i = 0; i < 6; i++) {
+                let a, b;
+                if (i === 1) {
+                    // مسألة تتضمن الجمع مع الصفر (خاصية العنصر المحايد)
+                    a = Math.floor(Math.random() * (maxSum - 1)) + 1;
+                    b = 0;
+                } else {
+                    a = Math.floor(Math.random() * (maxSum - 1)) + 1;
+                    b = Math.floor(Math.random() * (maxSum - a)) + 1;
+                }
+                currentProblems.abstract.push({ a, b, sum: a + b });
+            }
+
+            // 3. توليد مسألة التحدي اللفظية (المحطة الرابعة)
+            const stories = [
+                { name: 'مُحَمَّدٍ', item: 'نُجُومٍ ذَهَبِيَّةٍ', singular: 'نَجْمَةً', icon: '⭐' },
+                { name: 'سَارَةَ', item: 'تُفَّاحَاتٍ حَمْرَاءَ', singular: 'تُفَّاحَةً', icon: '🍎' },
+                { name: 'عُمَرَ', item: 'أَقْلَامٍ مُلَوَّنَةٍ', singular: 'قَلَمًا', icon: '✏️' },
+                { name: 'نُورَةَ', item: 'بَالُونَاتٍ جَمِيلَةٍ', singular: 'بَالُونًا', icon: '🎈' }
+            ];
+            const st = stories[Math.floor(Math.random() * stories.length)];
+            const ca = Math.floor(Math.random() * 5) + 2;
+            const cb = Math.floor(Math.random() * Math.min(5, maxSum - ca)) + 1;
+            currentProblems.challenge = {
+                story: st,
+                a: ca,
+                b: cb,
+                sum: ca + cb
+            };
+
+            renderProblems();
+            showToast('🎲 تم توليد مسائل وأرقام جديدة بنجاح!');
+        }
+
+        // رسم المسائل داخل الورقة
+        function renderProblems() {
+            // رسم المحطة الثانية
+            const visualGrid = document.getElementById('visual-problems-grid');
+            visualGrid.innerHTML = currentProblems.visual.map(p => {
+                const iconsA = p.icon.repeat(p.a);
+                const iconsB = p.icon.repeat(p.b);
+                const ansText = showSolutions ? toArabicDigits(p.sum) : '';
+                const ansClass = showSolutions ? 'answer-box solution-shown' : 'answer-box';
+                return `
+                    <div class="visual-card">
+                        <div class="shapes-col">
+                            <div class="shape-group">${iconsA}</div>
+                            <div class="shape-group">${iconsB}</div>
+                        </div>
+                        <div class="vertical-math">
+                            <div class="v-row" contenteditable="true">${toArabicDigits(p.a)}</div>
+                            <div class="v-row"><span class="v-plus">+</span><span contenteditable="true">${toArabicDigits(p.b)}</span></div>
+                            <div class="v-line"></div>
+                            <div class="${ansClass}" contenteditable="true">${ansText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // رسم المحطة الثالثة
+            const abstractGrid = document.getElementById('abstract-problems-grid');
+            abstractGrid.innerHTML = currentProblems.abstract.map(p => {
+                const ansText = showSolutions ? toArabicDigits(p.sum) : '';
+                const ansClass = showSolutions ? 'answer-box solution-shown' : 'answer-box';
+                return `
+                    <div class="abstract-card">
+                        <div class="vertical-math">
+                            <div class="v-row" contenteditable="true">${toArabicDigits(p.a)}</div>
+                            <div class="v-row"><span class="v-plus">+</span><span contenteditable="true">${toArabicDigits(p.b)}</span></div>
+                            <div class="v-line"></div>
+                            <div class="${ansClass}" contenteditable="true">${ansText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // رسم المحطة الرابعة
+            const ch = currentProblems.challenge;
+            const storyEl = document.getElementById('challenge-story-text');
+            storyEl.innerHTML = `
+                مَعَ ${ch.story.name} <strong>${toArabicDigits(ch.a)}</strong> ${ch.story.item} ${ch.story.icon.repeat(ch.a)}، وَأَعْطَاهُ الْمُعَلِّمُ <strong>${toArabicDigits(ch.b)}</strong> ${ch.story.item} أُخْرَى ${ch.story.icon.repeat(ch.b)}.<br>
+                كَمْ ${ch.story.singular} أَصْبَحَتْ مَعَ ${ch.story.name}؟
+            `;
+
+            const chalNum1 = document.getElementById('chal-num1');
+            const chalNum2 = document.getElementById('chal-num2');
+            const chalAns = document.getElementById('chal-ans');
+
+            chalNum1.textContent = showSolutions ? toArabicDigits(ch.a) : '';
+            chalNum2.textContent = showSolutions ? toArabicDigits(ch.b) : '';
+            chalAns.textContent = showSolutions ? toArabicDigits(ch.sum) : '';
+            chalAns.className = showSolutions ? 'answer-box solution-shown' : 'answer-box';
+        }
+
+        // تبديل إظهار / إخفاء نموذج الإجابة
+        function toggleSolutions() {
+            showSolutions = !showSolutions;
+            const btn = document.getElementById('toggleSolutionBtn');
+            if (showSolutions) {
+                btn.innerHTML = '<span>🙈 إخفاء الإجابة</span>';
+                btn.classList.replace('bg-rose-600', 'bg-slate-700');
+                showToast('👁️ تم إظهار نموذج الإجابة باللون الأحمر');
+            } else {
+                btn.innerHTML = '<span>👁️ نموذج الإجابة</span>';
+                btn.classList.replace('bg-slate-700', 'bg-rose-600');
+                showToast('🙈 تم إخفاء الإجابات لتجهيز الورقة للطلاب');
+            }
+            renderProblems();
+        }
+
+        // تصدير الورقة مباشرة إلى ملف PDF عالي الدقة
+        function exportToPDF() {
+            const element = document.getElementById('worksheet-container');
+            const pdfBtn = document.getElementById('pdfBtn');
+            const originalText = pdfBtn.innerHTML;
+            
+            pdfBtn.innerHTML = '<span>⏳ جاري التصدير...</span>';
+            pdfBtn.disabled = true;
+            document.body.classList.add('exporting-pdf');
+
+            const opt = {
+                margin:       0,
+                filename:     'ورقة_عمل_الجمع_الرأسي_مدارس_العمرية.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                document.body.classList.remove('exporting-pdf');
+                pdfBtn.innerHTML = originalText;
+                pdfBtn.disabled = false;
+                showToast('📥 تم تحميل ملف PDF بنجاح!');
+            }).catch(err => {
+                console.error(err);
+                document.body.classList.remove('exporting-pdf');
+                pdfBtn.innerHTML = originalText;
+                pdfBtn.disabled = false;
+                showToast('⚠️ حدث خطأ أثناء التصدير، يمكنك استخدام زر الطباعة وحفظه كـ PDF.');
+            });
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedLogos();
+            // تحميل المسائل الافتراضية المنسقة عند البدء
+            currentProblems = {
+                visual: [
+                    { a: 4, b: 2, sum: 6, icon: '🍎' },
+                    { a: 3, b: 4, sum: 7, icon: '⚽' },
+                    { a: 5, b: 3, sum: 8, icon: '✏️' }
+                ],
+                abstract: [
+                    { a: 2, b: 3, sum: 5 },
+                    { a: 4, b: 0, sum: 4 },
+                    { a: 6, b: 2, sum: 8 },
+                    { a: 4, b: 4, sum: 8 },
+                    { a: 7, b: 2, sum: 9 },
+                    { a: 5, b: 5, sum: 10 }
+                ],
+                challenge: {
+                    story: { name: 'مُحَمَّدٍ', item: 'نُجُومٍ ذَهَبِيَّةٍ', singular: 'نَجْمَةً', icon: '⭐' },
+                    a: 5,
+                    b: 4,
+                    sum: 9
+                }
+            };
+            renderProblems();
+        });
+    </script>
+</body>
+</html>
